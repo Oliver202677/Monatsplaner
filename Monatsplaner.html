@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monatsplaner V2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * { box-sizing: border-box; }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; 
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            padding: 0.5rem; 
+            gap: 0.4rem;
+        }
+
+        .header-main {
+            background: white;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            padding: 0.3rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            flex-shrink: 0;
+            min-height: 2.8rem;
+        }
+
+        .header-main textarea {
+            font-weight: 700;
+            font-size: 1.1rem;
+            border: none;
+            resize: none;
+            outline: none;
+            background: transparent;
+            text-align: center;
+            width: 400px;
+            overflow: hidden;
+        }
+
+        .nav-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 1px solid #d1d5db;
+            background: #f9fafb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .top-section {
+            flex: 1.2; 
+            background: white;
+            border: 1px solid #d1d5db;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .grid-wrapper {
+            display: grid;
+            background-color: #d1d5db; 
+            gap: 1px; 
+            border: 1px solid #d1d5db;
+        }
+
+        .top-grid-container {
+            grid-template-rows: repeat(11, 1fr);
+            grid-template-columns: 6rem 4.5rem 7rem 7rem 7rem 7rem 7rem 1fr;
+            flex: 1;
+        }
+
+        .cell-base {
+            background: white;
+            display: flex;
+            align-items: center; 
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .cell-custom-wrapper {
+            justify-content: flex-start !important;
+            padding-left: 0 !important;
+            align-items: center !important; 
+        }
+
+        .span-full-custom {
+            grid-column: 4 / 9; 
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .header-cell {
+            background: #f8fafc;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.55rem;
+            color: #475569;
+        }
+
+        .cell-base textarea, .cell-base select {
+            width: 100%;
+            height: 100%;
+            border: none;
+            resize: none;
+            font-size: 0.75rem; 
+            outline: none;
+            background: transparent;
+            padding: 0.2rem 0.3rem; 
+            text-align: center;
+            display: flex;
+            align-items: center;
+        }
+
+        .cell-left-align textarea {
+            text-align: left !important;
+            padding-left: 0.5rem !important;
+        }
+
+        .custom-text-input {
+            text-align: left !important;
+            padding: 0 0.5rem !important;
+            flex: 1;
+            border: none;
+            resize: none;
+            outline: none;
+            background: transparent;
+            font-size: 0.75rem;
+            font-weight: 400;
+            height: 1.2rem !important; 
+            line-height: 1.2rem !important;
+            margin: auto 0 !important; 
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .bottom-section {
+            flex: 1.8;
+            display: flex;
+            gap: 0.5rem;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .bottom-left { flex: 0 0 52%; display: flex; flex-direction: column; gap: 0.1rem; }
+        .bottom-right { flex: 1; display: flex; flex-direction: column; gap: 0.1rem; }
+
+        .list-container { 
+            display: grid !important; 
+            grid-template-rows: repeat(15, 1fr); 
+            grid-template-columns: 8rem 6rem 1fr;
+            background-color: #d1d5db;
+            gap: 1px;
+            flex: 1;
+            border: 1px solid #d1d5db;
+        }
+
+        .notiz-grid {
+            grid-template-rows: repeat(9, 1fr);
+            grid-template-columns: 1.8fr repeat(9, 1fr); 
+        }
+
+        .status-ja { background-color: #dcfce7 !important; color: #166534 !important; font-weight: bold; }
+        .status-nein { background-color: #fee2e2 !important; color: #991b1b !important; font-weight: bold; }
+        .status-vielleicht { background-color: #ffedd5 !important; color: #9a3412 !important; font-weight: bold; }
+        
+        .presence-cell {
+            font-size: 1.1rem;
+            user-select: none;
+            cursor: default; 
+            outline: none;
+        }
+
+        .presence-cell:focus {
+            box-shadow: inset 0 0 0 2px #3b82f6;
+            background-color: #eff6ff;
+            z-index: 10;
+        }
+
+        .conflict-red {
+            background-color: #ef4444 !important;
+            color: #000000 !important;
+        }
+        .conflict-red select {
+            color: #000000 !important;
+        }
+
+        @media print {
+            @page { size: A4 landscape; margin: 5mm; }
+            body { background: white; overflow: visible; height: auto; width: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .no-print { display: none !important; }
+            .main-container { height: auto; padding: 0; width: 100%; gap: 0.2rem; }
+            .grid-wrapper, .list-container { gap: 0px !important; background-color: transparent !important; border: none !important; border-top: 0.5pt solid #000 !important; border-left: 0.5pt solid #000 !important; }
+            .cell-base { border-right: 0.5pt solid #000 !important; border-bottom: 0.5pt solid #000 !important; print-color-adjust: exact; background: white !important; }
+            .header-cell { background: #f1f5f9 !important; }
+            .status-ja { background-color: #dcfce7 !important; }
+            .status-nein { background-color: #fee2e2 !important; }
+            .status-vielleicht { background-color: #ffedd5 !important; }
+            .conflict-red { background-color: #ef4444 !important; }
+            * { box-shadow: none !important; }
+            select { -webkit-appearance: none; appearance: none; background: none !important; border: none !important; text-align-last: center; }
+            textarea { border: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="confirm-modal" class="no-print hidden fixed inset-0 bg-black/40 z-50 flex items-center justify-center">
+    <div class="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full mx-4 border border-gray-200">
+        <h2 class="text-lg font-bold text-gray-800 mb-2">Verfügbarkeiten leeren?</h2>
+        <p class="text-gray-600 text-sm mb-6">Möchtest du alle Markierungen (✔, ✘, ?) entfernen?</p>
+        <div class="flex justify-end gap-3">
+            <button onclick="closeConfirmModal()" class="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg">Abbrechen</button>
+            <button onclick="confirmClearPresenceGrid()" class="px-4 py-2 text-sm font-medium text-white bg-red-500 hover:bg-red-600 rounded-lg">Leeren</button>
+        </div>
+    </div>
+</div>
+
+<div class="main-container">
+    <div class="header-main">
+        <div class="flex items-center gap-3">
+            <button class="nav-btn no-print" onclick="changeMonth(-1)">−</button>
+            <textarea id="main-plan-title" oninput="handleTitleInput(this)" rows="1"></textarea>
+            <button class="nav-btn no-print" onclick="changeMonth(1)">+</button>
+        </div>
+        <div class="absolute right-4 flex items-center gap-4 no-print">
+            <div class="text-[10px] text-gray-400 font-bold mr-2">Version 2026</div>
+            <button onclick="openConfirmModal()" class="text-[10px] text-red-500 hover:underline">Verfügbarkeiten leeren</button>
+            <button onclick="triggerPrint()" class="p-2 border rounded border-gray-300 hover:bg-gray-100 transition-colors flex items-center gap-2" title="Plan drucken">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                <span class="text-sm font-medium">Drucken</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="top-section">
+        <div class="grid-wrapper top-grid-container" id="top-grid-content"></div>
+    </div>
+
+    <div class="bottom-section">
+        <div class="bottom-left">
+            <h3 class="text-[9px] font-bold text-gray-400 px-1 uppercase tracking-wider">CHORPROBEN & TERMINE</h3>
+            <div class="list-container" id="grid-15-container"></div>
+        </div>
+        <div class="bottom-right">
+            <h3 class="text-[9px] font-bold text-gray-400 px-1 uppercase tracking-wider">AN- & ABWESENHEITEN</h3>
+            <div class="grid-wrapper notiz-grid" id="grid-90-container"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const VERSION = "2026";
+    const STORAGE_KEY = 'monatsplan_v2026_archive';
+    const defaultHeaders = ["Tag", "Datum", "Diakonendienst", "Video", "Organist", "Dirigent", "Dienstleiter", "Bemerkungen"];
+    const fixedNames = ["Günter", "Markus", "Oliver F.", "Olli B.", "Peter", "Philipp", "Steffen", "Tobias"];
+    const wochentageLang = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+    const dayShortMap = { "mo": "Montag", "di": "Dienstag", "mi": "Mittwoch", "do": "Donnerstag", "fr": "Freitag", "sa": "Samstag", "so": "Sonntag" };
+    const CUSTOM_TEXT_MARKER = "[Textfeld]";
+
+    let archive = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    
+    let currentNav = {
+        month: new Date().getMonth(),
+        year: 2026
+    };
+
+    let state = null;
+
+    function getMonthKey() {
+        return `${currentNav.year}-${currentNav.month.toString().padStart(2, '0')}`;
+    }
+
+    function initMonthData() {
+        const key = getMonthKey();
+        if (!archive[key]) {
+            archive[key] = {
+                mainTitle: new Date(currentNav.year, currentNav.month).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' }),
+                topGrid: [...defaultHeaders, ...Array(80).fill('')],
+                grid15: ["Chorproben", "", "", ...Array(12).fill(''), "Ämter", "", "", ...Array(12).fill(''), "Gemeinde", "", "", ...Array(12).fill('')],
+                grid90: Array(90).fill(''),
+                userOverrides: {},
+                customRowTexts: {}
+            };
+            state = archive[key];
+            updateGridsWithDates(false);
+        } else {
+            state = archive[key];
+        }
+        save();
+    }
+
+    function save() { 
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(archive)); 
+    }
+
+    function openConfirmModal() { document.getElementById('confirm-modal').classList.remove('hidden'); }
+    function closeConfirmModal() { document.getElementById('confirm-modal').classList.add('hidden'); }
+
+    function triggerPrint() {
+        window.focus();
+        setTimeout(() => { window.print(); }, 100);
+    }
+
+    function confirmClearPresenceGrid() {
+        for (let i = 10; i < state.grid90.length; i++) { if (i % 10 !== 0) state.grid90[i] = ""; }
+        save(); render(); closeConfirmModal();
+    }
+
+    function setPresence(idx, char) {
+        if (idx < 10 || idx % 10 === 0) return;
+        const input = char.toLowerCase();
+        let changed = false;
+        if (input === 'j') { state.grid90[idx] = "✔"; changed = true; }
+        else if (input === 'n' || input === 'x') { state.grid90[idx] = "✘"; changed = true; }
+        else if (input === 'v' || input === '?') { state.grid90[idx] = "?"; changed = true; }
+        else if (input === 'delete' || input === 'backspace' || input === ' ') { state.grid90[idx] = ""; changed = true; }
+
+        if (changed) {
+            save(); render();
+            setTimeout(() => {
+                const el = document.querySelector(`[data-idx="${idx}"]`);
+                if (el) el.focus();
+            }, 0);
+        }
+    }
+
+    function handlePresenceKey(e, idx) {
+        const key = e.key;
+        if (key === 'Tab') {
+            e.preventDefault();
+            const allCells = Array.from(document.querySelectorAll('.presence-cell'));
+            const currentPos = allCells.findIndex(el => parseInt(el.dataset.idx) === idx);
+            let nextPos = e.shiftKey ? currentPos - 1 : currentPos + 1;
+            if (nextPos >= 0 && nextPos < allCells.length) allCells[nextPos].focus();
+            return;
+        }
+        if (['j', 'n', 'x', 'v', '?', ' ', 'Backspace', 'Delete'].includes(key.toLowerCase())) {
+            e.preventDefault();
+            setPresence(idx, key);
+        }
+    }
+
+    function getHolidays(year) {
+        const holidays = { "01.01.": "Neujahr", "25.12.": "1. Weihnachtstag", "26.12.": "2. Weihnachtstag" };
+        const a = year % 19, b = year % 4, c = year % 7, k = Math.floor(year / 100), p = Math.floor((8 * k + 13) / 25), q = Math.floor(k / 4), m = (15 + k - p - q) % 30, n = (4 + k - q) % 7, d = (19 * a + m) % 30, e = (2 * b + 4 * c + 6 * d + n) % 7;
+        let ostern = new Date(year, 2, 22 + d + e);
+        if (ostern.getMonth() === 3 && ostern.getDate() === 26) ostern.setDate(19);
+        if (ostern.getMonth() === 3 && ostern.getDate() === 25 && d === 28 && a > 10) ostern.setDate(18);
+        const formatDateKey = (date) => `${date.getDate().toString().padStart(2, '0')}.${(date.getMonth() + 1).toString().padStart(2, '0')}.`;
+        
+        const addHoliday = (baseDate, offset, name) => {
+            const dateObj = new Date(baseDate); 
+            dateObj.setDate(dateObj.getDate() + offset);
+            holidays[formatDateKey(dateObj)] = name;
+            return dateObj;
+        };
+        
+        addHoliday(ostern, 0, "Ostersonntag"); 
+        addHoliday(ostern, -2, "Karfreitag"); 
+        addHoliday(ostern, 1, "Ostermontag");
+        addHoliday(ostern, 39, "Christi Himmelfahrt"); 
+        addHoliday(ostern, 49, "Pfingstsonntag"); 
+        addHoliday(ostern, 50, "Pfingstmontag");
+        
+        const fronDate = new Date(ostern); fronDate.setDate(fronDate.getDate() + 60);
+        const mittwochVorFron = new Date(fronDate); mittwochVorFron.setDate(mittwochVorFron.getDate() - 1);
+        holidays[formatDateKey(mittwochVorFron)] = "Mittwoch vor Fronleichnam";
+        holidays._fronleichnamKey = formatDateKey(fronDate);
+        
+        let vierterAdvent = new Date(year, 11, 24); while (vierterAdvent.getDay() !== 0) { vierterAdvent.setDate(vierterAdvent.getDate() - 1); }
+        const dritterAdvent = new Date(vierterAdvent); dritterAdvent.setDate(dritterAdvent.getDate() - 7);
+        const zweiterAdvent = new Date(vierterAdvent); zweiterAdvent.setDate(vierterAdvent.getDate() - 14);
+        const ersterAdvent = new Date(vierterAdvent); ersterAdvent.setDate(vierterAdvent.getDate() - 21);
+        holidays[formatDateKey(ersterAdvent)] = "1. Advent"; holidays[formatDateKey(zweiterAdvent)] = "2. Advent"; holidays[formatDateKey(dritterAdvent)] = "3. Advent"; holidays[formatDateKey(vierterAdvent)] = "4. Advent";
+        
+        return holidays;
+    }
+
+    function calculateDates(month, year) {
+        const result = [];
+        const lastDay = new Date(year, month + 1, 0).getDate();
+        const holidays = getHolidays(year);
+        
+        const a = year % 19, b = year % 4, c = year % 7, k = Math.floor(year / 100), p = Math.floor((8 * k + 13) / 25), q = Math.floor(k / 4), m = (15 + k - p - q) % 30, n = (4 + k - q) % 7, d = (19 * a + m) % 30, e = (2 * b + 4 * c + 6 * d + n) % 7;
+        const osternBase = new Date(year, 2, 22 + d + e); 
+        if (osternBase.getMonth() === 3 && osternBase.getDate() === 26) osternBase.setDate(19); 
+        if (osternBase.getMonth() === 3 && osternBase.getDate() === 25 && d === 28 && a > 10) osternBase.setDate(18);
+        const karDate = new Date(osternBase); karDate.setDate(karDate.getDate() - 2);
+        
+        let lastSundayInYear = new Date(year, 11, 31); while(lastSundayInYear.getDay() !== 0) { lastSundayInYear.setDate(lastSundayInYear.getDate() - 1); }
+        let hasFoundFirstSundayInJan = false;
+        
+        for (let day = 1; day <= lastDay; day++) {
+            const date = new Date(year, month, day);
+            const dateKey = `${day.toString().padStart(2, '0')}.${(month + 1).toString().padStart(2, '0')}.`;
+            const isSunday = date.getDay() === 0;
+            const isThursday = date.getDay() === 4;
+            let holidayName = holidays[dateKey];
+            
+            // --- FILTER LOGIK: Ausgeschlossene Tage ---
+            if (holidayName === "Ostermontag" || holidayName === "Pfingstmontag" || holidayName === "2. Weihnachtstag") {
+                continue; 
+            }
+            
+            if (dateKey === holidays._fronleichnamKey) continue;
+            if (month === 0 && !hasFoundFirstSundayInJan) { if (isSunday) hasFoundFirstSundayInJan = true; else continue; }
+            if (month === 11 && date > lastSundayInYear) continue; 
+            
+            let skipDay = false;
+            if (isThursday) { const nextDay = new Date(date); nextDay.setDate(nextDay.getDate() + 1); if (nextDay.getDate() === karDate.getDate() && nextDay.getMonth() === karDate.getMonth()) skipDay = true; }
+            if (month === 11 && day === 24 && !isSunday) skipDay = true;
+            
+            if (month === 9 && day === 3) { if (isSunday) result.push({ tag: "Sonntag", date: "03.10.", bemerkung: "Tag d. Dt. Einheit" }); else if (isThursday) result.push({ tag: "Mittwoch", date: "02.10.", bemerkung: "Vorabend 03.10." }); continue; }
+            if (month === 10 && day === 1) { if (isSunday || isThursday) result.push({ tag: wochentageLang[date.getDay()], date: "01.11.", bemerkung: "Allerheiligen" }); continue; }
+            
+            if (!skipDay && (isSunday || (isThursday && !holidayName) || holidayName)) { 
+                result.push({ tag: wochentageLang[date.getDay()], date: dateKey, bemerkung: holidayName || "" }); 
+            }
+        }
+        return result;
+    }
+
+    function updateGridsWithDates(resetOverrides = false) {
+        if (resetOverrides) { state.userOverrides = {}; state.customRowTexts = {}; }
+        const calculated = calculateDates(currentNav.month, currentNav.year);
+        for (let i = 0; i < 10; i++) {
+            const rowIndex = 8 + (i * 8);
+            if (state.userOverrides[i]) continue;
+            if (i < calculated.length) {
+                state.topGrid[rowIndex] = calculated[i].tag;
+                state.topGrid[rowIndex + 1] = calculated[i].date;
+                state.topGrid[rowIndex + 7] = calculated[i].bemerkung;
+            } else {
+                state.topGrid[rowIndex] = ""; state.topGrid[rowIndex + 1] = ""; state.topGrid[rowIndex + 7] = "";
+            }
+        }
+        syncAbwesenheitHeaders();
+    }
+
+    function syncAbwesenheitHeaders() {
+        for (let j = 1; j < 10; j++) {
+            const rowIndex = j * 8;
+            const dayTag = state.topGrid[rowIndex] || "";
+            const fullDate = state.topGrid[rowIndex + 1] || "";
+            if (fullDate) {
+                const cleanDate = fullDate.replace(/^0/, '').replace(/\.0/, '.');
+                state.grid90[j] = dayTag ? `${dayTag.substring(0, 2)}.\n${cleanDate}` : cleanDate;
+            } else {
+                state.grid90[j] = "";
+            }
+        }
+        for (let n = 0; n < 8; n++) state.grid90[(n + 1) * 10] = fixedNames[n];
+    }
+
+    function changeMonth(delta) {
+        currentNav.month += delta;
+        if (currentNav.month > 11) { currentNav.month = 0; currentNav.year++; }
+        else if (currentNav.month < 0) { currentNav.month = 11; currentNav.year--; }
+        initMonthData();
+        render();
+    }
+
+    function getAvailableNamesForDay(dayIndex, colIdx) {
+        const dayCol = dayIndex + 1;
+        const available = [{ display: "?", value: "?" }];
+        if (colIdx === 3 || colIdx === 6) { available.unshift({ display: "Freitext...", value: CUSTOM_TEXT_MARKER }); }
+        const mappings = [null, null, 
+            { "Oliver F.": "Fink", "Olli B.": "Beck", "Steffen": "Schrade" }, 
+            { "Oliver F.": "Fink", "Olli B.": "Beck", "Steffen": "Schrade", "Tobias": "Schulte-Derne" }, 
+            { "Günter": "Warth", "Philipp": "Wolf" }, 
+            { "Markus": "Tech", "Steffen": "Schrade" }, 
+            { "Markus": "Pr. Tech", "Oliver F.": "Pr. Fink", "Peter": "Vorsteher" } 
+        ];
+        if (colIdx === 4) { if (state.grid90[(3 + 1) * 10 + dayCol] !== '✘') { available.push({ display: "Beck", value: "Beck" }); } }
+        for (let n = 0; n < 8; n++) {
+            if (state.grid90[(n + 1) * 10 + dayCol] === '✔') {
+                const map = mappings[colIdx];
+                if (map && map[fixedNames[n]]) {
+                    if (colIdx === 4 && map[fixedNames[n]] === "Beck") continue;
+                    available.push({ display: map[fixedNames[n]], value: map[fixedNames[n]] });
+                }
+            }
+        }
+        return available;
+    }
+
+    function normalizeTerminDay(input) {
+        if (!input) return "";
+        let val = input.toLowerCase().trim();
+        const separators = ["-", "–", "/", " "];
+        let sep = separators.find(s => val.includes(s));
+        const mapDay = (p) => {
+            let t = p.trim();
+            if (dayShortMap[t]) return dayShortMap[t];
+            for (let full of wochentageLang) { if (full.toLowerCase() === t) return full; }
+            return t.charAt(0).toUpperCase() + t.slice(1);
+        };
+        return sep ? val.split(sep).map(mapDay).join("-") : mapDay(val);
+    }
+
+    function getPossibleDatesForTermin(dayString) {
+        if (!dayString) return [];
+        const month = currentNav.month; const year = currentNav.year;
+        const lastDay = new Date(year, month + 1, 0).getDate();
+        const results = [];
+        const parts = dayString.split('-').map(p => p.trim());
+        if (parts.length === 2) {
+            let startIdx = wochentageLang.indexOf(parts[0]); let endIdx = wochentageLang.indexOf(parts[1]);
+            if (startIdx !== -1 && endIdx !== -1) {
+                for (let d = 1; d < lastDay; d++) {
+                    let d1 = new Date(year, month, d); let d2 = new Date(year, month, d + 1);
+                    if (d1.getDay() === startIdx && d2.getDay() === endIdx) {
+                        const mStr = (month + 1).toString().padStart(2, '0');
+                        results.push(`${d.toString().padStart(2, '0')}.-${(d+1).toString().padStart(2, '0')}.${mStr}.`);
+                    }
+                }
+            }
+        } else if (parts.length === 1) {
+            let dayIdx = wochentageLang.indexOf(parts[0]);
+            if (dayIdx !== -1) {
+                for (let d = 1; d <= lastDay; d++) {
+                    let date = new Date(year, month, d);
+                    if (date.getDay() === dayIdx) { results.push(`${d.toString().padStart(2, '0')}.${(month + 1).toString().padStart(2, '0')}.`); }
+                }
+            }
+        }
+        return results;
+    }
+
+    function handleInput(gridKey, index, el) {
+        state[gridKey][index] = el.value; save();
+        if (el.tagName === 'SELECT') render(); 
+    }
+
+    function handleCustomTextInput(rowIdx, el) {
+        state.customRowTexts[rowIdx] = el.value; save();
+    }
+
+    function handleBlur(gridKey, index, el) {
+        if (gridKey === 'topGrid' && index >= 8) {
+            const col = index % 8, rowIdx = Math.floor(index / 8) - 1;
+            if (col === 0) {
+                const correctedDay = normalizeTerminDay(el.value);
+                state.topGrid[index] = correctedDay;
+                if (correctedDay === "Samstag" && rowIdx < 9) {
+                     let currentDayStr = state.topGrid[index + 1], nextSundayDate = "";
+                     if (currentDayStr && currentDayStr.includes('.')) {
+                        const dateParts = currentDayStr.split('.'), d = parseInt(dateParts[0]), m = parseInt(dateParts[1]);
+                        const saturdayDate = new Date(currentNav.year, m - 1, d), sundayDate = new Date(currentNav.year, m - 1, d);
+                        sundayDate.setDate(saturdayDate.getDate() + 1);
+                        const finalDate = new Date(sundayDate); finalDate.setDate(finalDate.getDate() - 1); 
+                        nextSundayDate = `${finalDate.getDate().toString().padStart(2, '0')}.${(finalDate.getMonth() + 1).toString().padStart(2, '0')}.`;
+                     }
+                     for(let r = 9; r > rowIdx + 1; r--) {
+                         for(let c = 0; c < 8; c++) state.topGrid[(r+1)*8 + c] = state.topGrid[r*8 + c];
+                         state.userOverrides[r] = state.userOverrides[r-1];
+                         state.customRowTexts[r] = state.customRowTexts[r-1];
+                     }
+                     const nextRowStart = (rowIdx + 2) * 8;
+                     state.topGrid[nextRowStart] = "Sonntag"; state.topGrid[nextRowStart + 1] = nextSundayDate; 
+                     for(let c = 2; c < 8; c++) state.topGrid[nextRowStart + c] = "";
+                     state.userOverrides[rowIdx + 1] = true; state.customRowTexts[rowIdx + 1] = "";
+                }
+                const dayIdx = wochentageLang.indexOf(correctedDay);
+                if (dayIdx !== -1) {
+                    const month = currentNav.month, year = currentNav.year, lastDay = new Date(year, month + 1, 0).getDate();
+                    let referenceDay = 1;
+                    if (rowIdx > 0) {
+                        const prevDateStr = state.topGrid[index - 7];
+                        if (prevDateStr && prevDateStr.includes('.')) {
+                            const prevDay = parseInt(prevDateStr.split('.')[0]);
+                            if (!isNaN(prevDay)) referenceDay = prevDay + 1;
+                        }
+                    }
+                    let foundDate = "";
+                    for (let d = referenceDay; d <= lastDay; d++) {
+                        let dateObj = new Date(year, month, d);
+                        if (dateObj.getDay() === dayIdx) { foundDate = `${d.toString().padStart(2, '0')}.${(month + 1).toString().padStart(2, '0')}.`; break; }
+                    }
+                    if (foundDate) state.topGrid[index + 1] = foundDate;
+                }
+                state.userOverrides[rowIdx] = true; syncAbwesenheitHeaders();
+            } else if (col === 1) {
+                state.userOverrides[rowIdx] = true; syncAbwesenheitHeaders();
+            }
+        }
+        if (gridKey === 'grid15' && index % 3 === 0) {
+            const currentVal = state.grid15[index];
+            if (!["Chorproben", "Ämter", "Gemeinde"].includes(currentVal) && currentVal.trim() !== "") { state.grid15[index] = normalizeTerminDay(currentVal); }
+        }
+        save(); render();
+    }
+
+    function render() {
+        document.getElementById('main-plan-title').value = state.mainTitle;
+        const topGridEl = document.getElementById('top-grid-content');
+        let html = '';
+        for (let row = 0; row < 11; row++) {
+            const rowStart = row * 8, isHeader = row === 0;
+            const hasData = !isHeader && (state.topGrid[rowStart]?.trim() !== "" || state.topGrid[rowStart + 1]?.trim() !== "");
+            const isVideoCustom = !isHeader && state.topGrid[rowStart + 3] === CUSTOM_TEXT_MARKER;
+            const isDLTypeCustom = !isHeader && state.topGrid[rowStart + 6] === CUSTOM_TEXT_MARKER;
+            const dayTag = !isHeader ? state.topGrid[rowStart] : "";
+            const bemerkungVal = !isHeader ? (state.topGrid[rowStart + 7] || "") : "";
+            const isWeekend = dayTag === "Samstag" || dayTag === "Sonntag";
+            const isAllowedBeckBeckFeiertag = bemerkungVal.includes("1. Weihnachtstag") || bemerkungVal.includes("Christi Himmelfahrt");
+            const diakonVal = state.topGrid[rowStart + 2], organistVal = state.topGrid[rowStart + 4], dirigentVal = state.topGrid[rowStart + 5], dienstleiterVal = state.topGrid[rowStart + 6];
+            const hasTechConflict = !isHeader && dirigentVal === "Tech" && dienstleiterVal === "Pr. Tech";
+            const hasBeckConflict = !isHeader && !isWeekend && !isAllowedBeckBeckFeiertag && diakonVal === "Beck" && organistVal === "Beck";
+            const currentCustomText = state.customRowTexts[row] || "";
+
+            for (let col = 0; col < 8; col++) {
+                const i = rowStart + col, content = state.topGrid[i];
+                let cellClass = "cell-base"; if (isHeader) cellClass += " header-cell";
+                let conflictClass = ""; if (hasTechConflict && (col === 5 || col === 6)) conflictClass = " conflict-red"; if (hasBeckConflict && (col === 2 || col === 4)) conflictClass = " conflict-red";
+
+                if (!isHeader && col === 3 && isVideoCustom) {
+                    html += `<div class="${cellClass} span-full-custom cell-custom-wrapper"><select onchange="handleInput('topGrid', ${i}, this)" class="no-print" style="width: 15px; opacity: 1; min-width: 15px; padding: 0;"><option value="${CUSTOM_TEXT_MARKER}" selected></option><option value="">Re</option></select><textarea class="custom-text-input" oninput="handleCustomTextInput(${row}, this)" rows="1" placeholder="Text eingeben...">${currentCustomText}</textarea></div>`;
+                    col = 7; continue;
+                }
+                if (!isHeader && col === 6 && isDLTypeCustom) {
+                    html += `<div class="${cellClass} cell-custom-wrapper"><select onchange="handleInput('topGrid', ${i}, this)" class="no-print" style="width: 15px; opacity: 1; min-width: 15px; padding: 0;"><option value="${CUSTOM_TEXT_MARKER}" selected></option><option value="">Re</option></select><textarea class="custom-text-input !text-center !p-0" oninput="handleCustomTextInput(${row}, this)" rows="1" placeholder="Text...">${currentCustomText}</textarea></div>`;
+                    continue;
+                }
+                if (!isHeader && col >= 2 && col <= 6) {
+                    if (hasData) {
+                        const opts = getAvailableNamesForDay(row - 1, col);
+                        html += `<div class="${cellClass}${conflictClass}"><select onchange="handleInput('topGrid', ${i}, this)"><option value="">--</option>${opts.map(o => `<option value="${o.value}" ${content === o.value ? 'selected' : ''}>${o.display}</option>`).join('')}</select></div>`;
+                    } else {
+                        html += `<div class="${cellClass}${conflictClass}"><textarea oninput="handleInput('topGrid', ${i}, this)" onblur="handleBlur('topGrid', ${i}, this)" rows="1">${content || ''}</textarea></div>`;
+                    }
+                } else {
+                    html += `<div class="${cellClass}"><textarea oninput="handleInput('topGrid', ${i}, this)" onblur="handleBlur('topGrid', ${i}, this)" rows="1">${content || ''}</textarea></div>`;
+                }
+            }
+        }
+        topGridEl.innerHTML = html;
+        
+        document.getElementById('grid-15-container').innerHTML = state.grid15.map((v, idx) => {
+            const col = idx % 3, isLabelHeader = (v === "Chorproben" || v === "Ämter" || v === "Gemeinde") && col === 0;
+            let cls = isLabelHeader ? "cell-base header-cell" : "cell-base"; if (col === 2) cls += " cell-left-align"; 
+            if (col === 1 && !isLabelHeader) {
+                const dates = getPossibleDatesForTermin(state.grid15[idx - 1]);
+                if (dates.length > 0) return `<div class="${cls}"><select onchange="handleInput('grid15', ${idx}, this)"><option value="">--</option>${dates.map(d => `<option value="${d}" ${v === d ? 'selected' : ''}>${d}</option>`).join('')}</select></div>`;
+            }
+            return `<div class="${cls}"><textarea oninput="handleInput('grid15', ${idx}, this)" onblur="handleBlur('grid15', ${idx}, this)" rows="1">${v}</textarea></div>`;
+        }).join('');
+
+        document.getElementById('grid-90-container').innerHTML = state.grid90.map((v, i) => {
+            const isHeader = i < 10, isNameCol = i % 10 === 0;
+            let cls = isHeader ? "header-cell" : "presence-cell";
+            if (!isHeader && !isNameCol) {
+                if (v === '✔') cls += " status-ja"; else if (v === '✘') cls += " status-nein"; else if (v === '?') cls += " status-vielleicht";
+                return `<div class="cell-base ${cls}" tabindex="0" data-idx="${i}" onkeydown="handlePresenceKey(event, ${i})">${v || ''}</div>`;
+            } else {
+                return `<div class="cell-base ${cls}"><textarea oninput="handleInput('grid90', ${i}, this)" rows="${isHeader ? '2' : '1'}" ${isNameCol && !isHeader ? 'style="font-weight:600; font-size:0.7rem;"' : ''}>${v || ''}</textarea></div>`;
+            }
+        }).join('');
+    }
+
+    function handleTitleInput(el) { state.mainTitle = el.value; save(); }
+    
+    initMonthData();
+    render();
+</script>
+</body>
+</html>
